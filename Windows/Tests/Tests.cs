@@ -85,7 +85,7 @@ namespace TimeGlassPets
         static AutomationElement Find(int pid, ControlType type, string name)
         {
             var c = new AndCondition(new PropertyCondition(AutomationElement.ProcessIdProperty, pid), new PropertyCondition(AutomationElement.ControlTypeProperty, type),
-                name == null ? Condition.TrueCondition : new PropertyCondition(AutomationElement.NameProperty, name));
+                name == null ? System.Windows.Automation.Condition.TrueCondition : (System.Windows.Automation.Condition)new PropertyCondition(AutomationElement.NameProperty, name));
             for (var i = 0; i < 30; i++)
             {
                 foreach (AutomationElement top in AutomationElement.RootElement.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ProcessIdProperty, pid)))
