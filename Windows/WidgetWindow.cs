@@ -27,6 +27,7 @@ namespace TimeGlassPets
         [StructLayout(LayoutKind.Sequential)] struct Rc { public int Left, Top, Right, Bottom; }
         [StructLayout(LayoutKind.Sequential)] struct MonitorInfo { public int Size; public Rc Monitor, Work; public int Flags; }
         [DllImport("user32.dll")] static extern bool GetCursorPos(out Pt p);
+        [DllImport("user32.dll")] static extern int GetMessagePos();
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rc r);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, uint flags);
         [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(Pt p, uint flags);
@@ -68,7 +69,7 @@ namespace TimeGlassPets
             SizeChanged += (s, e) =>
             {
                 view.SetWidth(ActualWidth);
-                timer.Interval = TimeSpan.FromMilliseconds(ActualWidth > 210 ? 200 : 125);   // big sizes cost more to draw
+                timer.Interval = TimeSpan.FromMilliseconds(ActualWidth > 210 ? 250 : 125);   // big sizes cost more to draw
             };
             MouseEnter += (s, e) => view.ShowGrips = true;
             MouseLeave += (s, e) => { if (drag == null) view.ShowGrips = false; };
@@ -120,7 +121,10 @@ namespace TimeGlassPets
             if (e.ClickCount == 2) { view.Toggle(); return; }
             if (CornerAt(e.GetPosition(this)) is (int x, int y))
             {
-                GetWindowRect(handle, out var r); GetCursorPos(out var m);
+                GetWindowRect(handle, out var r);
+                // Where the button went down, even if the mouse has moved on since
+                var pos = GetMessagePos();
+                var m = new Pt { X = (short)(pos & 0xFFFF), Y = (short)(pos >> 16) };
                 if (CaptureMouse()) drag = (r, m, x, y);
             }
             else if (e.ButtonState == MouseButtonState.Pressed) { DragMove(); SavePlace(); }

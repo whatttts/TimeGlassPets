@@ -30,6 +30,9 @@ namespace TimeGlassPets
         [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, int d, IntPtr e);
 
+        [DllImport("ntdll.dll")] static extern int NtSuspendProcess(IntPtr p);
+        [DllImport("ntdll.dll")] static extern int NtResumeProcess(IntPtr p);
+
         const string Key = @"Software\TimeGlassPets";
         static int failed;
         static string exe, output;
@@ -62,11 +65,13 @@ namespace TimeGlassPets
         }
         static void Stop(Process p) { if (!p.HasExited) p.Kill(); p.WaitForExit(); }
         static Rc Frame(IntPtr h) { GetWindowRect(h, out var r); return r; }
-        static void Drag(int x, int y, int dx, int dy)
+        /// <summary>Drags; if an app is given, it hangs from before the press until most of the way.</summary>
+        static void Drag(int x, int y, int dx, int dy, Process hang = null)
         {
             SetCursorPos(x, y); Thread.Sleep(150);
+            if (hang != null) NtSuspendProcess(hang.Handle);
             mouse_event(2, 0, 0, 0, IntPtr.Zero); Thread.Sleep(150);
-            for (var i = 1; i <= 15; i++) { SetCursorPos(x + dx * i / 15, y + dy * i / 15); Thread.Sleep(20); }
+            for (var i = 1; i <= 15; i++) { if (i == 12 && hang != null) { NtResumeProcess(hang.Handle); Thread.Sleep(300); } SetCursorPos(x + dx * i / 15, y + dy * i / 15); Thread.Sleep(20); }
             Thread.Sleep(150);
             mouse_event(4, 0, 0, 0, IntPtr.Zero); Thread.Sleep(400);
         }
@@ -176,9 +181,9 @@ namespace TimeGlassPets
             Drag(c.R - 5, c.T + 5, -900, 500);
             Rc d = Frame(h);
             Check($"smallest size: {d}", d.W == 56 && d.H == 84 && d.L == c.L && d.B == c.B);
-            Drag(d.R - 5, d.T + 5, 60, -90);
+            Drag(d.R - 5, d.T + 5, 60, -90, p);
             Rc e = Frame(h);
-            Check($"grows back: {e}", e.W == 116 && e.H == 174);
+            Check($"grows back in full, even if the app hangs at the press: {e}", e.W == 116 && e.H == 174);
             Check("place and size are saved", Get("width") == "116" && Get("left") == e.L.ToString() && Get("top") == e.T.ToString());
 
             SetCursorPos(e.L + e.W / 2, e.T + e.H / 2); Thread.Sleep(600);
