@@ -8,11 +8,12 @@ A tiny hourglass that floats on your Mac's screen, with an animal friend that wa
 - **Christmas:** snow falls, Santa waves, and the green drains out of the tree as time passes, lighting up the ornaments
 - **New Year:** the sun sinks into the sea while red-crowned cranes fly by
 - Small, see-through, and always on top, on every Space
-- 30 minutes, 1 hour, 1 hour 30 minutes, or 2 hours
+- 15 minutes to 2 hours from the menu, or type any time up to 10 hours
 - Plays a sound when time is up
-- Remembers where you put it, and the look you picked
+- Any size you like
+- Remembers its time, place, size, and look
 - English and Korean, following your system language
-- Light on your Mac: about 0.3% CPU in each theme, measured on one Apple Silicon Mac
+- Light on your Mac: under 0.5% CPU at the default size and under 2% at the largest, measured on one Apple Silicon Mac
 - No network access, no tracking
 
 ![Animals and sand colors](docs/animals.png)
@@ -30,8 +31,9 @@ Needs macOS 11 or later, on Apple Silicon or Intel.
 | Action | What it does |
 |---|---|
 | Drag | Move it |
+| Drag a corner | Resize it |
 | Double-click | Pause or resume |
-| Right-click | Change the time, theme, sand color, or animal; restart; quit |
+| Right-click | Change the time, theme, size, sand color, or animal; restart; quit |
 
 ## Build
 
@@ -57,7 +59,7 @@ Mac 화면 위에 떠 있는 작은 모래시계입니다. 집중하는 동안 �
 2. `TimeGlassPets.app`을 응용 프로그램 폴더로 옮기고 엽니다.
 3. Apple 공증을 받지 않은 앱이라 처음에는 차단됩니다. **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 눌러주세요. 이전 버전의 macOS에서는 앱을 우클릭하고 **열기**를 고르면 됩니다.
 
-**사용법:** 드래그로 이동, 더블클릭으로 일시정지/재개, 우클릭으로 시간·테마·모래 색·동물 변경, 다시 시작, 종료
+**사용법:** 드래그로 이동, 모서리를 끌어 크기 조절, 더블클릭으로 일시정지/재개, 우클릭으로 시간(직접 입력 가능)·테마·크기·모래 색·동물 변경, 다시 시작, 종료
 
 ## License
 
