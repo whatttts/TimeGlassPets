@@ -16,7 +16,8 @@ namespace TimeGlassPets
 
     /// <summary>
     /// Each part is an image. Parts are only redrawn when they change; moving things (snow, cranes,
-    /// the waving arm) just move an image or swap in a cached one.
+    /// the waving arm) just move an image or swap in a cached one. Images are made at their exact size
+    /// and placed on whole pixels, so Windows can copy them without scaling, which keeps CPU use low.
     /// </summary>
     sealed class TimerView : Canvas
     {
@@ -36,7 +37,12 @@ namespace TimeGlassPets
         readonly Dictionary<string, BitmapSource> cache = new Dictionary<string, BitmapSource>();
         readonly Dictionary<Image, string> shown = new Dictionary<Image, string>();
 
-        static Image Part() => new Image { Stretch = Stretch.Fill, IsHitTestVisible = false };
+        static Image Part()
+        {
+            var i = new Image { Stretch = Stretch.Fill, IsHitTestVisible = false };
+            RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.NearestNeighbor);
+            return i;
+        }
 
         public TimerView()
         {
@@ -70,13 +76,13 @@ namespace TimeGlassPets
         }
         public bool ShowGrips { set { grips.Visibility = value ? Visibility.Visible : Visibility.Hidden; } }
 
-        void Show(string key, Image target, Rect area, bool keep, Action<Picture> draw)
+        void Show(string key, Image target, Rect area, bool keep, Action<Picture> draw, double zoom = 1)
         {
             if (shown.TryGetValue(target, out var old) && old == key) return;
             shown[target] = key;
             if (!cache.TryGetValue(key, out var image))
             {
-                image = Picture.Render(area, Unit * PixelScale, draw);
+                image = Picture.Render(area, Unit * PixelScale * zoom, draw);
                 if (keep) cache[key] = image;
             }
             target.Source = image;
@@ -84,8 +90,13 @@ namespace TimeGlassPets
         /// <summary>Places a part given in canvas units with y up, inside a parent of the given height.</summary>
         void Place(FrameworkElement e, Rect area, double parentHeight)
         {
-            e.Width = area.Width * Unit; e.Height = area.Height * Unit;
-            SetLeft(e, area.X * Unit); SetTop(e, (parentHeight - area.Bottom) * Unit);
+            double Snap(double v) => Math.Round(v * Unit * PixelScale) / PixelScale;
+            double w = Picture.Pixels(area.Width * Unit * PixelScale) / PixelScale, h = Picture.Pixels(area.Height * Unit * PixelScale) / PixelScale;
+            double x = Snap(area.X), y = Snap(parentHeight - area.Bottom);
+            if (e.Width != w) e.Width = w;
+            if (e.Height != h) e.Height = h;
+            if (GetLeft(e) != x) SetLeft(e, x);
+            if (GetTop(e) != y) SetTop(e, y);
         }
 
         public void Reset() { cache.Clear(); shown.Clear(); Update(); }
@@ -134,7 +145,7 @@ namespace TimeGlassPets
                     var y = (i == 0 ? 112 : 132) + Math.Sin(t * 0.7 + i) * 4;
                     Place(cranes[i], new Rect(x + a.X * size, y + a.Y * size, a.Width * size, a.Height * size), f.Height);
                     var flap = (int)Math.Round(Math.Sin(t * 3.4 + i) * 4);
-                    Show($"crane {flap}", cranes[i], a, true, pic => pic.Shadowed(b => Pets.DrawCrane(b, flap / 4.0 * 0.85 + 0.1), 0.35));
+                    Show($"crane {i} {flap}", cranes[i], a, true, pic => pic.Shadowed(b => Pets.DrawCrane(b, flap / 4.0 * 0.85 + 0.1), 0.35), size);
                 }
             }
 
@@ -157,7 +168,7 @@ namespace TimeGlassPets
                 if (Theme != Theme.Christmas) continue;
                 double size = 7 + i % 3 * 2, fall = (t * (9 + i % 4 * 2) + i * 47) % 164, x = i * 53 % 128 + 4 + Math.Sin(t * 0.8 + i) * 4;
                 Place(flakes[i], new Rect(x, 200 - fall, size, size), tall);
-                Show("flake", flakes[i], new Rect(0, 0, 11, 11), true, pic => pic.Shadowed(b => b.Oval(2.5, 2.5, 6, 6, White()), Rgb(0.25, 0.40, 0.65), 0.8));
+                Show($"flake {size}", flakes[i], new Rect(0, 0, 11, 11), true, pic => pic.Shadowed(b => b.Oval(2.5, 2.5, 6, 6, White()), Rgb(0.25, 0.40, 0.65), 0.8), size / 11);
             }
 
             var left = (int)Math.Ceiling(Total - now);

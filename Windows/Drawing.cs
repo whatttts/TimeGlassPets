@@ -102,11 +102,14 @@ namespace TimeGlassPets
         {
             var p = new Picture(area, scale);
             draw(p);
-            var bitmap = new RenderTargetBitmap(Math.Max(1, (int)Math.Ceiling(area.Width * scale)), Math.Max(1, (int)Math.Ceiling(area.Height * scale)), 96, 96, PixelFormats.Pbgra32);
+            var bitmap = new RenderTargetBitmap(Pixels(area.Width * scale), Pixels(area.Height * scale), 96, 96, PixelFormats.Pbgra32);
             bitmap.Render(p.root);
             bitmap.Freeze();
             return bitmap;
         }
+
+        /// <summary>Whole pixels needed for a length.</summary>
+        public static int Pixels(double length) => Math.Max(1, (int)Math.Ceiling(length - 1e-6));
 
         static Effect Shadow(Color color, double opacity) =>
             new DropShadowEffect { BlurRadius = 4, ShadowDepth = 0, Color = color, Opacity = opacity, RenderingBias = RenderingBias.Quality };
