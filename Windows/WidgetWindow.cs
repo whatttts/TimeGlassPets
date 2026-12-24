@@ -66,7 +66,11 @@ namespace TimeGlassPets
             var work = SystemParameters.WorkArea;
             Left = work.Right - Width - 16; Top = work.Top + 16;
             Content = view;
-            SizeChanged += (s, e) => view.SetWidth(ActualWidth);
+            SizeChanged += (s, e) =>
+            {
+                view.SetWidth(ActualWidth);
+                timer.Interval = TimeSpan.FromMilliseconds(ActualWidth > 210 ? 200 : 125);   // big sizes cost more to draw
+            };
             MouseEnter += (s, e) => view.ShowGrips = true;
             MouseLeave += (s, e) => { if (drag == null) view.ShowGrips = false; };
             timer.Tick += (s, e) => view.Tick();
