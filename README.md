@@ -1,0 +1,64 @@
+# TimeGlassPets 🐶⏳
+
+A tiny hourglass that floats on your Mac's screen, with an animal friend that waves at you while you focus.
+
+![TimeGlassPets](docs/screenshot.png)
+
+- **Hourglass:** six sand colors, and thirteen animals: the twelve zodiac animals and a cat
+- **Christmas:** snow falls, Santa waves, and the green drains out of the tree as time passes, lighting up the ornaments
+- **New Year:** the sun sinks into the sea while red-crowned cranes fly by
+- Small, see-through, and always on top, on every Space
+- 30 minutes, 1 hour, 1 hour 30 minutes, or 2 hours
+- Plays a sound when time is up
+- Remembers where you put it, and the look you picked
+- English and Korean, following your system language
+- Light on your Mac: about 0.3% CPU in each theme, measured on one Apple Silicon Mac
+- No network access, no tracking
+
+![Animals and sand colors](docs/animals.png)
+
+## Install
+
+Needs macOS 11 or later, on Apple Silicon or Intel.
+
+1. Download `TimeGlassPets.zip` from the [latest release](https://github.com/whatttts/TimeGlassPets/releases/latest) and unzip it.
+2. Move `TimeGlassPets.app` to Applications and open it.
+3. The app isn't notarized by Apple, so macOS blocks it the first time. Go to **System Settings → Privacy & Security** and click **Open Anyway**. On older macOS versions, right-click the app and choose **Open**.
+
+## Use
+
+| Action | What it does |
+|---|---|
+| Drag | Move it |
+| Double-click | Pause or resume |
+| Right-click | Change the time, theme, sand color, or animal; restart; quit |
+
+## Build
+
+With the Xcode Command Line Tools installed:
+
+```
+./build.sh
+```
+
+---
+
+## 한국어
+
+Mac 화면 위에 떠 있는 작은 모래시계입니다. 집중하는 동안 동물 친구가 옆에서 손을 흔들어 줍니다.
+
+- **모래시계:** 모래 색 6가지, 12간지 동물과 고양이
+- **크리스마스:** 눈이 내리고 산타가 손을 흔들며, 시간이 지날수록 트리의 초록 잎이 줄어들고 전구가 켜집니다
+- **새해:** 남은 시간만큼 해가 수평선 아래로 지고 두루미가 날아갑니다
+
+**설치** (macOS 11 이상)
+
+1. [최신 릴리스](https://github.com/whatttts/TimeGlassPets/releases/latest)에서 `TimeGlassPets.zip`을 받아 압축을 풉니다.
+2. `TimeGlassPets.app`을 응용 프로그램 폴더로 옮기고 엽니다.
+3. Apple 공증을 받지 않은 앱이라 처음에는 차단됩니다. **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 눌러주세요. 이전 버전의 macOS에서는 앱을 우클릭하고 **열기**를 고르면 됩니다.
+
+**사용법:** 드래그로 이동, 더블클릭으로 일시정지/재개, 우클릭으로 시간·테마·모래 색·동물 변경, 다시 시작, 종료
+
+## License
+
+[MIT](LICENSE)

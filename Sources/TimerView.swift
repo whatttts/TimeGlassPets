@@ -1,0 +1,215 @@
+import AppKit
+
+enum Theme: Int, CaseIterable {
+    case hourglass, christmas, newYear
+    var name: String {
+        switch self {
+        case .hourglass: return L("Hourglass", "모래시계")
+        case .christmas: return L("Christmas", "크리스마스")
+        case .newYear: return L("New Year", "새해")
+        }
+    }
+}
+
+/// Each part is an image in its own layer. Parts are only redrawn when they change;
+/// moving things (snow, cranes, the waving arm) just move a layer or swap a cached image.
+final class TimerView: NSView {
+    let prefs = UserDefaults.standard
+    var total: TimeInterval = 3600
+    var elapsedBefore: TimeInterval = 0
+    var startedAt: Date? = Date()
+    var finished = false
+    var theme: Theme
+    var pet: String
+    var sand: Int
+    var showTile = true      // faint backing, so the whole widget can be grabbed
+    var pixelScale: CGFloat = 2
+
+    private let scene = CALayer(), sky = CALayer(), figure = CALayer(), clock = CALayer()
+    private let cranes = [CALayer(), CALayer()]
+    private let flakes = (0..<12).map { _ in CALayer() }
+    private var cache: [String: CGImage] = [:]
+    private var shown: [ObjectIdentifier: String] = [:]
+
+    override init(frame: NSRect) {
+        theme = Theme(rawValue: prefs.integer(forKey: "theme")) ?? .hourglass
+        let saved = prefs.string(forKey: "pet") ?? "dog"
+        pet = petNames.contains { $0.id == saved } ? saved : "dog"
+        sand = min(max(0, prefs.integer(forKey: "sand")), sands.count - 1)
+        super.init(frame: frame)
+        layer = CALayer()
+        wantsLayer = true
+        sky.masksToBounds = true
+        cranes.forEach(sky.addSublayer)
+        ([scene, sky, figure] + flakes + [clock]).forEach(layer!.addSublayer)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    var elapsed: TimeInterval {
+        min(total, elapsedBefore + (startedAt.map { Date().timeIntervalSince($0) } ?? 0))
+    }
+    private var unit: CGFloat { frame.width / canvas.width }
+
+    /// Shows a cached image, drawing it only if it isn't cached. `keep: false` is for one-off images.
+    private func show(_ key: String, in target: CALayer, _ area: NSRect, keep: Bool = true, _ draw: (NSShadow) -> Void) {
+        guard shown[ObjectIdentifier(target)] != key else { return }
+        shown[ObjectIdentifier(target)] = key
+        let image = cache[key] ?? picture(area, scale: unit * pixelScale, draw)
+        if keep { cache[key] = image }
+        target.contents = image
+    }
+    private func place(_ target: CALayer, _ area: NSRect) {
+        let r = NSRect(x: area.minX * unit, y: area.minY * unit, width: area.width * unit, height: area.height * unit)
+        if target.frame != r { target.frame = r }
+    }
+
+    func reset() { cache = [:]; shown = [:]; update() }
+
+    func tick() {
+        if !finished && elapsed >= total {
+            finished = true
+            elapsedBefore = total
+            startedAt = nil
+            NSSound(named: "Glass")?.play()
+        }
+        if startedAt != nil || finished { update() }
+    }
+
+    func update() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        let now = elapsed, t = finished ? now + Date().timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86400) : now
+        let step = Int(now / total * 400), p = finished ? 1 : CGFloat(step) / 400
+        let running = startedAt != nil
+
+        place(scene, canvas)
+        show("scene \(theme) \(sand) \(step) \(running)", in: scene, canvas, keep: false) { shadow in
+            if showTile { box(0, 0, 140, 210, NSColor(white: 0.1, alpha: 0.06), radius: 18) }
+            switch theme {
+            case .hourglass: drawHourglass(p, sand: sands[sand], flowing: running, shadow: shadow)
+            case .christmas: drawChristmas(p, shadow: shadow)
+            case .newYear: break
+            }
+        }
+
+        sky.isHidden = theme != .newYear
+        if theme == .newYear {
+            place(sky, seaFrame)
+            sky.cornerRadius = 16 * unit
+            show("sea \(step)", in: sky, seaFrame, keep: false) { _ in drawSea(p) }
+            for (i, crane) in cranes.enumerated() {
+                let size: CGFloat = i == 0 ? 0.95 : 0.6
+                let x = CGFloat((t * 11 + (i == 0 ? 70 : 28)).truncatingRemainder(dividingBy: 210)) - 45
+                let y = (i == 0 ? 112 : 132) + CGFloat(sin(t * 0.7 + Double(i))) * 4
+                place(crane, NSRect(x: x + craneArea.minX * size, y: y + craneArea.minY * size, width: craneArea.width * size, height: craneArea.height * size))
+                let flap = Int((sin(t * 3.4 + Double(i)) * 4).rounded())
+                show("crane \(flap)", in: crane, craneArea) { shadow in
+                    shadow.shadowColor = NSColor(white: 0, alpha: 0.35)
+                    grouped(shadow) { drawCrane(flap: CGFloat(flap) / 4 * 0.85 + 0.1) }
+                }
+            }
+        }
+
+        figure.isHidden = theme == .newYear
+        if theme != .newYear {
+            // Waves for 1.5s every 5s, and nonstop when finished
+            let phase = t.truncatingRemainder(dividingBy: 5)
+            let waving = finished || (running && phase < 1.5)
+            let swing = waving ? Int((sin(phase * 4 * .pi / 1.5) * 3).rounded()) : 9
+            let who = theme == .christmas ? "santa" : pet
+            place(figure, petArea.offsetBy(dx: 110, dy: 37))
+            show("\(who) \(swing)", in: figure, petArea) { shadow in
+                grouped(shadow) { drawPet(who, arm: swing == 9 ? -0.9 : 0.75 + CGFloat(swing) / 3 * 0.4) }
+            }
+        }
+
+        for (i, flake) in flakes.enumerated() {
+            flake.isHidden = theme != .christmas
+            guard theme == .christmas else { continue }
+            let k = Double(i), size = 7 + CGFloat(i % 3) * 2
+            let fall = (t * (9 + Double(i % 4) * 2) + k * 47).truncatingRemainder(dividingBy: 164)
+            let x = (k * 53).truncatingRemainder(dividingBy: 128) + 4 + sin(t * 0.8 + k) * 4
+            place(flake, NSRect(x: CGFloat(x), y: 200 - CGFloat(fall), width: size, height: size))
+            show("flake", in: flake, NSRect(x: 0, y: 0, width: 11, height: 11)) { shadow in
+                shadow.shadowColor = rgb(0.25, 0.40, 0.65, 0.8)
+                grouped(shadow) { oval(2.5, 2.5, 6, 6, .white) }
+            }
+        }
+
+        let left = Int((total - now).rounded(.up))
+        var text = String(format: "%02d:%02d", left / 60, left % 60)
+        if finished {
+            switch theme {
+            case .hourglass: text = L("Done!", "완료!")
+            case .christmas: text = L("Merry Christmas!", "메리 크리스마스!")
+            case .newYear: text = L("Happy New Year!", "새해 복 많이!")
+            }
+        } else if !running { text = "Ⅱ " + text }
+        let area = NSRect(x: 0, y: 0, width: 140, height: 34)
+        place(clock, area)
+        show("clock \(text)", in: clock, area, keep: false) { shadow in
+            var size: CGFloat = 20, s = NSAttributedString()
+            repeat {
+                s = NSAttributedString(string: text, attributes: [
+                    .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .semibold), .foregroundColor: NSColor.white, .shadow: shadow])
+                size -= 1
+            } while s.size().width > 132 && size > 8
+            s.draw(at: NSPoint(x: 70 - s.size().width / 2, y: 19 - s.size().height / 2))
+        }
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        if let s = window?.backingScaleFactor, s != pixelScale { pixelScale = s; reset() }
+    }
+
+    @objc func toggle() {
+        if finished { restart(); return }
+        if startedAt != nil { elapsedBefore = elapsed; startedAt = nil } else { startedAt = Date() }
+        update()
+    }
+    @objc func restart() { elapsedBefore = 0; startedAt = Date(); finished = false; update() }
+    @objc func setMinutes(_ item: NSMenuItem) { total = TimeInterval(item.tag * 60); restart() }
+    @objc func setTheme(_ item: NSMenuItem) { theme = Theme(rawValue: item.tag)!; prefs.set(item.tag, forKey: "theme"); reset() }
+    @objc func setSand(_ item: NSMenuItem) { sand = item.tag; prefs.set(sand, forKey: "sand"); reset() }
+    @objc func setPet(_ item: NSMenuItem) { pet = petNames[item.tag].id; prefs.set(pet, forKey: "pet"); reset() }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 { toggle() } else { window?.performDrag(with: event) }
+    }
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let m = NSMenu()
+        func add(_ menu: NSMenu, _ title: String, _ action: Selector, _ tag: Int = 0, on: Bool = false) {
+            let i = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            i.target = self; i.tag = tag; i.state = on ? .on : .off
+        }
+        func submenu(_ title: String, _ fill: (NSMenu) -> Void) {
+            let sub = NSMenu()
+            fill(sub)
+            m.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = sub
+        }
+        add(m, startedAt == nil ? L("Start", "시작") : L("Pause", "일시정지"), #selector(toggle))
+        add(m, L("Restart", "다시 시작"), #selector(restart))
+        m.addItem(.separator())
+        for (t, name) in [(30, L("30 minutes", "30분")), (60, L("1 hour", "1시간")), (90, L("1 hour 30 minutes", "1시간 30분")), (120, L("2 hours", "2시간"))] {
+            add(m, name, #selector(setMinutes(_:)), t, on: Int(total) == t * 60)
+        }
+        m.addItem(.separator())
+        submenu(L("Theme", "테마")) { sub in
+            for t in Theme.allCases { add(sub, t.name, #selector(setTheme(_:)), t.rawValue, on: t == theme) }
+        }
+        if theme == .hourglass {
+            submenu(L("Sand color", "모래 색")) { sub in
+                for (i, s) in sands.enumerated() { add(sub, s.name, #selector(setSand(_:)), i, on: i == sand) }
+            }
+            submenu(L("Animal", "동물")) { sub in
+                for (i, a) in petNames.enumerated() { add(sub, a.name, #selector(setPet(_:)), i, on: a.id == pet) }
+            }
+        }
+        m.addItem(.separator())
+        m.addItem(withTitle: L("Quit", "종료"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "").target = NSApp
+        return m
+    }
+}
