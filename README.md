@@ -22,6 +22,14 @@ A tiny hourglass that floats on your Mac's screen, with an animal friend that wa
 
 Needs macOS 11 or later, on Apple Silicon or Intel.
 
+**With Terminal:** paste this line. It downloads the latest version, puts it in Applications, and opens it. To update, quit the app and run it again.
+
+```
+curl -fL https://github.com/whatttts/TimeGlassPets/releases/latest/download/TimeGlassPets.zip -o /tmp/TimeGlassPets.zip && ditto -x -k /tmp/TimeGlassPets.zip /Applications && open /Applications/TimeGlassPets.app
+```
+
+**By hand:**
+
 1. Download `TimeGlassPets.zip` from the [latest release](https://github.com/whatttts/TimeGlassPets/releases/latest) and unzip it.
 2. Move `TimeGlassPets.app` to Applications and open it.
 3. The app isn't notarized by Apple, so macOS blocks it the first time. Go to **System Settings → Privacy & Security** and click **Open Anyway**. On older macOS versions, right-click the app and choose **Open**.
@@ -54,6 +62,14 @@ Mac 화면 위에 떠 있는 작은 모래시계입니다. 집중하는 동안 �
 - **새해:** 남은 시간만큼 해가 수평선 아래로 지고 두루미가 날아갑니다
 
 **설치** (macOS 11 이상)
+
+**터미널로 설치:** 아래 한 줄을 붙여넣으면 최신 버전을 받아 응용 프로그램 폴더에 넣고 실행합니다. 업데이트할 때는 앱을 종료하고 다시 실행하세요.
+
+```
+curl -fL https://github.com/whatttts/TimeGlassPets/releases/latest/download/TimeGlassPets.zip -o /tmp/TimeGlassPets.zip && ditto -x -k /tmp/TimeGlassPets.zip /Applications && open /Applications/TimeGlassPets.app
+```
+
+**직접 설치:**
 
 1. [최신 릴리스](https://github.com/whatttts/TimeGlassPets/releases/latest)에서 `TimeGlassPets.zip`을 받아 압축을 풉니다.
 2. `TimeGlassPets.app`을 응용 프로그램 폴더로 옮기고 엽니다.
