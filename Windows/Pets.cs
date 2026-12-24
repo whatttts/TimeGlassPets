@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Media;
 using static TimeGlassPets.Colors2;
-using static TimeGlassPets.Lang;
 
 namespace TimeGlassPets
 {
@@ -12,10 +11,10 @@ namespace TimeGlassPets
         /// <summary>The twelve zodiac animals, plus the cat. Santa belongs to the Christmas theme and isn't in the menu.</summary>
         public static (string id, string name)[] All => new[]
         {
-            ("rat", L("Rat", "쥐")), ("ox", L("Ox", "소")), ("tiger", L("Tiger", "호랑이")), ("rabbit", L("Rabbit", "토끼")),
-            ("dragon", L("Dragon", "용")), ("snake", L("Snake", "뱀")), ("horse", L("Horse", "말")), ("sheep", L("Sheep", "양")),
-            ("monkey", L("Monkey", "원숭이")), ("rooster", L("Rooster", "닭")), ("dog", L("Dog", "강아지")), ("pig", L("Pig", "돼지")),
-            ("cat", L("Cat", "고양이")),
+            ("rat", "Rat"), ("ox", "Ox"), ("tiger", "Tiger"), ("rabbit", "Rabbit"),
+            ("dragon", "Dragon"), ("snake", "Snake"), ("horse", "Horse"), ("sheep", "Sheep"),
+            ("monkey", "Monkey"), ("rooster", "Rooster"), ("dog", "Dog"), ("pig", "Pig"),
+            ("cat", "Cat"),
         };
         public static readonly Rect Area = new Rect(-30, -5, 60, 68);
         public static readonly Rect CraneArea = new Rect(-31, -25, 68, 52);

@@ -8,7 +8,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using static TimeGlassPets.Colors2;
-using static TimeGlassPets.Lang;
 
 namespace TimeGlassPets
 {
@@ -174,7 +173,7 @@ namespace TimeGlassPets
             var left = (int)Math.Ceiling(Total - now);
             var text = $"{left / 60:00}:{left % 60:00}";
             if (Finished)
-                text = Theme == Theme.Hourglass ? L("Done!", "완료!") : Theme == Theme.Christmas ? L("Merry Christmas!", "메리 크리스마스!") : L("Happy New Year!", "새해 복 많이!");
+                text = Theme == Theme.Hourglass ? "Done!" : Theme == Theme.Christmas ? "Merry Christmas!" : "Happy New Year!";
             else if (!running) text = "II " + text;
             var band = new Rect(0, 0, 140, 34);
             Place(clock, new Rect(0, 2, 140, 34), tall);

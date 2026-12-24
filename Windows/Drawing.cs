@@ -9,12 +9,6 @@ using System.Windows.Media.Imaging;
 
 namespace TimeGlassPets
 {
-    static class Lang
-    {
-        public static bool Korean = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ko";
-        public static string L(string en, string ko) => Korean ? ko : en;
-    }
-
     static class Colors2
     {
         public static Color Rgb(double r, double g, double b, double a = 1) => Color.FromArgb(B(a), B(r), B(g), B(b));

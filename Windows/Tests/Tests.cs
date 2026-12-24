@@ -140,10 +140,9 @@ namespace TimeGlassPets
                 for (var row = 0; row < 3; row++)
                 {
                     var i = 0;
-                    foreach (var s in new[] { 2.0, 902, 1802, 2702, 3600 }) { if (i == 4) Lang.Korean = row == 1; dc.DrawImage(Look((Theme)row, s), new Rect(60 + 290 * i++, 8 + 283 * row, 187, 280)); }
+                    foreach (var s in new[] { 2.0, 902, 1802, 2702, 3600 }) dc.DrawImage(Look((Theme)row, s), new Rect(60 + 290 * i++, 8 + 283 * row, 187, 280));
                 }
             });
-            Lang.Korean = false;
             Save("animals.png", 1260, 580, dc =>
             {
                 var all = Pets.All;

@@ -3,7 +3,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 using static TimeGlassPets.Colors2;
-using static TimeGlassPets.Lang;
 
 namespace TimeGlassPets
 {
@@ -12,12 +11,12 @@ namespace TimeGlassPets
         public string Name; public Color[] Colors; public Color Cap, Ear;
         public static Sand[] All => new[]
         {
-            new Sand { Name = L("Pastel", "파스텔"), Colors = new[] { Rgb(0.74, 0.66, 0.98), Rgb(1, 0.62, 0.76), Rgb(1, 0.80, 0.70) }, Cap = Rgb(1, 0.72, 0.80), Ear = Rgb(1, 0.52, 0.66) },
-            new Sand { Name = L("Mint", "민트"), Colors = new[] { Rgb(0.40, 0.80, 0.78), Rgb(0.58, 0.90, 0.76), Rgb(0.86, 0.97, 0.76) }, Cap = Rgb(0.66, 0.90, 0.82), Ear = Rgb(0.36, 0.74, 0.68) },
-            new Sand { Name = L("Ocean", "바다"), Colors = new[] { Rgb(0.30, 0.42, 0.90), Rgb(0.34, 0.68, 0.96), Rgb(0.62, 0.92, 0.98) }, Cap = Rgb(0.62, 0.80, 0.98), Ear = Rgb(0.32, 0.56, 0.92) },
-            new Sand { Name = L("Sunset", "노을"), Colors = new[] { Rgb(0.72, 0.32, 0.66), Rgb(0.98, 0.48, 0.42), Rgb(1, 0.78, 0.40) }, Cap = Rgb(1, 0.68, 0.52), Ear = Rgb(0.92, 0.40, 0.42) },
-            new Sand { Name = L("Gold", "금색"), Colors = new[] { Rgb(0.90, 0.62, 0.20), Rgb(0.98, 0.78, 0.32), Rgb(1, 0.92, 0.60) }, Cap = Rgb(0.98, 0.84, 0.50), Ear = Rgb(0.88, 0.62, 0.24) },
-            new Sand { Name = L("Cherry blossom", "벚꽃"), Colors = new[] { Rgb(0.98, 0.58, 0.70), Rgb(1, 0.76, 0.84), Rgb(1, 0.92, 0.94) }, Cap = Rgb(1, 0.82, 0.88), Ear = Rgb(0.96, 0.54, 0.68) },
+            new Sand { Name = "Pastel", Colors = new[] { Rgb(0.74, 0.66, 0.98), Rgb(1, 0.62, 0.76), Rgb(1, 0.80, 0.70) }, Cap = Rgb(1, 0.72, 0.80), Ear = Rgb(1, 0.52, 0.66) },
+            new Sand { Name = "Mint", Colors = new[] { Rgb(0.40, 0.80, 0.78), Rgb(0.58, 0.90, 0.76), Rgb(0.86, 0.97, 0.76) }, Cap = Rgb(0.66, 0.90, 0.82), Ear = Rgb(0.36, 0.74, 0.68) },
+            new Sand { Name = "Ocean", Colors = new[] { Rgb(0.30, 0.42, 0.90), Rgb(0.34, 0.68, 0.96), Rgb(0.62, 0.92, 0.98) }, Cap = Rgb(0.62, 0.80, 0.98), Ear = Rgb(0.32, 0.56, 0.92) },
+            new Sand { Name = "Sunset", Colors = new[] { Rgb(0.72, 0.32, 0.66), Rgb(0.98, 0.48, 0.42), Rgb(1, 0.78, 0.40) }, Cap = Rgb(1, 0.68, 0.52), Ear = Rgb(0.92, 0.40, 0.42) },
+            new Sand { Name = "Gold", Colors = new[] { Rgb(0.90, 0.62, 0.20), Rgb(0.98, 0.78, 0.32), Rgb(1, 0.92, 0.60) }, Cap = Rgb(0.98, 0.84, 0.50), Ear = Rgb(0.88, 0.62, 0.24) },
+            new Sand { Name = "Cherry blossom", Colors = new[] { Rgb(0.98, 0.58, 0.70), Rgb(1, 0.76, 0.84), Rgb(1, 0.92, 0.94) }, Cap = Rgb(1, 0.82, 0.88), Ear = Rgb(0.96, 0.54, 0.68) },
         };
     }
 

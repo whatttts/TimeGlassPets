@@ -7,12 +7,12 @@ struct Sand {
     let name: String, colors: [NSColor], cap: NSColor, ear: NSColor
 }
 let sands: [Sand] = [
-    Sand(name: L("Pastel", "파스텔"), colors: [rgb(0.74, 0.66, 0.98), rgb(1, 0.62, 0.76), rgb(1, 0.80, 0.70)], cap: rgb(1, 0.72, 0.80), ear: rgb(1, 0.52, 0.66)),
-    Sand(name: L("Mint", "민트"), colors: [rgb(0.40, 0.80, 0.78), rgb(0.58, 0.90, 0.76), rgb(0.86, 0.97, 0.76)], cap: rgb(0.66, 0.90, 0.82), ear: rgb(0.36, 0.74, 0.68)),
-    Sand(name: L("Ocean", "바다"), colors: [rgb(0.30, 0.42, 0.90), rgb(0.34, 0.68, 0.96), rgb(0.62, 0.92, 0.98)], cap: rgb(0.62, 0.80, 0.98), ear: rgb(0.32, 0.56, 0.92)),
-    Sand(name: L("Sunset", "노을"), colors: [rgb(0.72, 0.32, 0.66), rgb(0.98, 0.48, 0.42), rgb(1, 0.78, 0.40)], cap: rgb(1, 0.68, 0.52), ear: rgb(0.92, 0.40, 0.42)),
-    Sand(name: L("Gold", "금색"), colors: [rgb(0.90, 0.62, 0.20), rgb(0.98, 0.78, 0.32), rgb(1, 0.92, 0.60)], cap: rgb(0.98, 0.84, 0.50), ear: rgb(0.88, 0.62, 0.24)),
-    Sand(name: L("Cherry blossom", "벚꽃"), colors: [rgb(0.98, 0.58, 0.70), rgb(1, 0.76, 0.84), rgb(1, 0.92, 0.94)], cap: rgb(1, 0.82, 0.88), ear: rgb(0.96, 0.54, 0.68)),
+    Sand(name: "Pastel", colors: [rgb(0.74, 0.66, 0.98), rgb(1, 0.62, 0.76), rgb(1, 0.80, 0.70)], cap: rgb(1, 0.72, 0.80), ear: rgb(1, 0.52, 0.66)),
+    Sand(name: "Mint", colors: [rgb(0.40, 0.80, 0.78), rgb(0.58, 0.90, 0.76), rgb(0.86, 0.97, 0.76)], cap: rgb(0.66, 0.90, 0.82), ear: rgb(0.36, 0.74, 0.68)),
+    Sand(name: "Ocean", colors: [rgb(0.30, 0.42, 0.90), rgb(0.34, 0.68, 0.96), rgb(0.62, 0.92, 0.98)], cap: rgb(0.62, 0.80, 0.98), ear: rgb(0.32, 0.56, 0.92)),
+    Sand(name: "Sunset", colors: [rgb(0.72, 0.32, 0.66), rgb(0.98, 0.48, 0.42), rgb(1, 0.78, 0.40)], cap: rgb(1, 0.68, 0.52), ear: rgb(0.92, 0.40, 0.42)),
+    Sand(name: "Gold", colors: [rgb(0.90, 0.62, 0.20), rgb(0.98, 0.78, 0.32), rgb(1, 0.92, 0.60)], cap: rgb(0.98, 0.84, 0.50), ear: rgb(0.88, 0.62, 0.24)),
+    Sand(name: "Cherry blossom", colors: [rgb(0.98, 0.58, 0.70), rgb(1, 0.76, 0.84), rgb(1, 0.92, 0.94)], cap: rgb(1, 0.82, 0.88), ear: rgb(0.96, 0.54, 0.68)),
 ]
 
 func drawHourglass(_ p: CGFloat, sand: Sand, flowing: Bool, shadow: NSShadow) {

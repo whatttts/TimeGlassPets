@@ -4,9 +4,9 @@ enum Theme: Int, CaseIterable {
     case hourglass, christmas, newYear
     var name: String {
         switch self {
-        case .hourglass: return L("Hourglass", "모래시계")
-        case .christmas: return L("Christmas", "크리스마스")
-        case .newYear: return L("New Year", "새해")
+        case .hourglass: return "Hourglass"
+        case .christmas: return "Christmas"
+        case .newYear: return "New Year"
         }
     }
 }
@@ -150,9 +150,9 @@ final class TimerView: NSView {
         var text = String(format: "%02d:%02d", left / 60, left % 60)
         if finished {
             switch theme {
-            case .hourglass: text = L("Done!", "완료!")
-            case .christmas: text = L("Merry Christmas!", "메리 크리스마스!")
-            case .newYear: text = L("Happy New Year!", "새해 복 많이!")
+            case .hourglass: text = "Done!"
+            case .christmas: text = "Merry Christmas!"
+            case .newYear: text = "Happy New Year!"
             }
         } else if !running { text = "Ⅱ " + text }
         let area = NSRect(x: 0, y: 0, width: 140, height: 34)
@@ -197,10 +197,10 @@ final class TimerView: NSView {
     }
     @objc func askMinutes() {
         let alert = NSAlert(), field = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
-        alert.messageText = L("How long?", "몇 분으로 할까요?")
-        alert.informativeText = L("Enter minutes from 1 to 600, like 45, or hours and minutes, like 1:30.", "1~600분 사이로 입력하세요. 45처럼 분으로, 또는 1:30처럼 시간:분으로 적을 수 있습니다.")
-        alert.addButton(withTitle: L("Start", "시작"))
-        alert.addButton(withTitle: L("Cancel", "취소"))
+        alert.messageText = "How long?"
+        alert.informativeText = "Enter minutes from 1 to 600, like 45, or hours and minutes, like 1:30."
+        alert.addButton(withTitle: "Start")
+        alert.addButton(withTitle: "Cancel")
         field.stringValue = String(Int(total) / 60)
         alert.accessoryView = field
         alert.window.initialFirstResponder = field
@@ -302,33 +302,33 @@ final class TimerView: NSView {
             fill(sub)
             m.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = sub
         }
-        add(m, startedAt == nil ? L("Start", "시작") : L("Pause", "일시정지"), #selector(toggle))
-        add(m, L("Restart", "다시 시작"), #selector(restart))
+        add(m, startedAt == nil ? "Start" : "Pause", #selector(toggle))
+        add(m, "Restart", #selector(restart))
         m.addItem(.separator())
-        for (t, name) in [(15, L("15 minutes", "15분")), (30, L("30 minutes", "30분")), (60, L("1 hour", "1시간")), (90, L("1 hour 30 minutes", "1시간 30분")), (120, L("2 hours", "2시간"))] {
+        for (t, name) in [(15, "15 minutes"), (30, "30 minutes"), (60, "1 hour"), (90, "1 hour 30 minutes"), (120, "2 hours")] {
             add(m, name, #selector(setMinutes(_:)), t, on: Int(total) == t * 60)
         }
         let now = Int(total) / 60, custom = !TimerView.presets.contains(now)
-        add(m, L("Custom…", "직접 입력…") + (custom ? L(" (\(now) min)", " (\(now)분)") : ""), #selector(askMinutes), on: custom)
+        add(m, "Custom…" + (custom ? " (\(now) min)" : ""), #selector(askMinutes), on: custom)
         m.addItem(.separator())
-        submenu(L("Theme", "테마")) { sub in
+        submenu("Theme") { sub in
             for t in Theme.allCases { add(sub, t.name, #selector(setTheme(_:)), t.rawValue, on: t == theme) }
         }
-        submenu(L("Size", "크기")) { sub in
-            for (w, name) in [(60, L("Small", "작게")), (84, L("Medium", "보통")), (126, L("Large", "크게")), (210, L("Extra large", "아주 크게"))] {
+        submenu("Size") { sub in
+            for (w, name) in [(60, "Small"), (84, "Medium"), (126, "Large"), (210, "Extra large")] {
                 add(sub, name, #selector(setWidth(_:)), w, on: Int(frame.width) == w)
             }
         }
         if theme == .hourglass {
-            submenu(L("Sand color", "모래 색")) { sub in
+            submenu("Sand color") { sub in
                 for (i, s) in sands.enumerated() { add(sub, s.name, #selector(setSand(_:)), i, on: i == sand) }
             }
-            submenu(L("Animal", "동물")) { sub in
+            submenu("Animal") { sub in
                 for (i, a) in petNames.enumerated() { add(sub, a.name, #selector(setPet(_:)), i, on: a.id == pet) }
             }
         }
         m.addItem(.separator())
-        m.addItem(withTitle: L("Quit", "종료"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "").target = NSApp
+        m.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "").target = NSApp
         return m
     }
 }

@@ -1,8 +1,5 @@
 import AppKit
 
-let korean = Locale.preferredLanguages.first?.hasPrefix("ko") ?? false
-func L(_ en: String, _ ko: String) -> String { korean ? ko : en }
-
 func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> NSColor {
     NSColor(srgbRed: r, green: g, blue: b, alpha: a)
 }

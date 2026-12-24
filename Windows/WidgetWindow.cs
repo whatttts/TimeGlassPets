@@ -9,7 +9,6 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using static TimeGlassPets.Lang;
 
 namespace TimeGlassPets
 {
@@ -181,30 +180,30 @@ namespace TimeGlassPets
             }
             MenuItem Sub(string title) { var i = new MenuItem { Header = title }; m.Items.Add(i); return i; }
 
-            Add(m, view.StartedAt.HasValue ? L("Pause", "일시정지") : L("Start", "시작"), view.Toggle);
-            Add(m, L("Restart", "다시 시작"), view.Restart);
+            Add(m, view.StartedAt.HasValue ? "Pause" : "Start", view.Toggle);
+            Add(m, "Restart", view.Restart);
             m.Items.Add(new Separator());
             var now = (int)view.Total / 60;
-            foreach (var (t, name) in new[] { (15, L("15 minutes", "15분")), (30, L("30 minutes", "30분")), (60, L("1 hour", "1시간")), (90, L("1 hour 30 minutes", "1시간 30분")), (120, L("2 hours", "2시간")) })
+            foreach (var (t, name) in new[] { (15, "15 minutes"), (30, "30 minutes"), (60, "1 hour"), (90, "1 hour 30 minutes"), (120, "2 hours") })
                 Add(m, name, () => Start(t), now == t);
             var custom = !Presets.Contains(now);
-            Add(m, L("Custom…", "직접 입력…") + (custom ? L($" ({now} min)", $" ({now}분)") : ""), AskMinutes, custom);
+            Add(m, "Custom…" + (custom ? $" ({now} min)" : ""), AskMinutes, custom);
             m.Items.Add(new Separator());
-            var themes = Sub(L("Theme", "테마"));
-            foreach (var (t, name) in new[] { (Theme.Hourglass, L("Hourglass", "모래시계")), (Theme.Christmas, L("Christmas", "크리스마스")), (Theme.NewYear, L("New Year", "새해")) })
+            var themes = Sub("Theme");
+            foreach (var (t, name) in new[] { (Theme.Hourglass, "Hourglass"), (Theme.Christmas, "Christmas"), (Theme.NewYear, "New Year") })
                 Add(themes, name, () => { view.Theme = t; Settings.Set("theme", (int)t); view.Reset(); }, view.Theme == t);
-            var sizes = Sub(L("Size", "크기"));
-            foreach (var (w, name) in new[] { (60, L("Small", "작게")), (84, L("Medium", "보통")), (126, L("Large", "크게")), (210, L("Extra large", "아주 크게")) })
+            var sizes = Sub("Size");
+            foreach (var (w, name) in new[] { (60, "Small"), (84, "Medium"), (126, "Large"), (210, "Extra large") })
                 Add(sizes, name, () => Resize(w), (int)Math.Round(ActualWidth) == w);
             if (view.Theme == Theme.Hourglass)
             {
-                var sands = Sub(L("Sand color", "모래 색"));
+                var sands = Sub("Sand color");
                 for (var i = 0; i < Sand.All.Length; i++) { var n = i; Add(sands, Sand.All[i].Name, () => { view.SandIndex = n; Settings.Set("sand", n); view.Reset(); }, n == view.SandIndex); }
-                var pets = Sub(L("Animal", "동물"));
+                var pets = Sub("Animal");
                 foreach (var (id, name) in Pets.All) Add(pets, name, () => { view.Pet = id; Settings.Set("pet", id); view.Reset(); }, id == view.Pet);
             }
             m.Items.Add(new Separator());
-            Add(m, L("Quit", "종료"), Close);
+            Add(m, "Quit", Close);
             m.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
             m.PlacementTarget = this;
             m.IsOpen = true;
@@ -213,13 +212,13 @@ namespace TimeGlassPets
         void AskMinutes()
         {
             var box = new TextBox { Text = ((int)view.Total / 60).ToString(), Margin = new Thickness(0, 10, 0, 14), Padding = new Thickness(4) };
-            var ok = new Button { Content = L("Start", "시작"), IsDefault = true, MinWidth = 80, Padding = new Thickness(8, 4, 8, 4) };
-            var cancel = new Button { Content = L("Cancel", "취소"), IsCancel = true, MinWidth = 80, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(8, 0, 0, 0) };
+            var ok = new Button { Content = "Start", IsDefault = true, MinWidth = 80, Padding = new Thickness(8, 4, 8, 4) };
+            var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 80, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(8, 0, 0, 0) };
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } };
-            var note = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = L("Enter minutes from 1 to 600, like 45, or hours and minutes, like 1:30.", "1~600분 사이로 입력하세요. 45처럼 분으로, 또는 1:30처럼 시간:분으로 적을 수 있습니다.") };
+            var note = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "Enter minutes from 1 to 600, like 45, or hours and minutes, like 1:30." };
             var dialog = new Window
             {
-                Title = L("How long?", "몇 분으로 할까요?"), SizeToContent = SizeToContent.Height, Width = 320, ResizeMode = ResizeMode.NoResize,
+                Title = "How long?", SizeToContent = SizeToContent.Height, Width = 320, ResizeMode = ResizeMode.NoResize,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true, ShowInTaskbar = false,
                 Content = new StackPanel { Margin = new Thickness(16), Children = { note, box, buttons } },
             };
