@@ -13,7 +13,7 @@ A tiny hourglass that floats on your screen, on Mac and Windows, with an animal 
 - Any size you like
 - Remembers its time, place, size, and look
 - English and Korean, following your system language
-- Light: about 0.5% CPU or less at the default size, and under 2% at the largest
+- Light: under 1% CPU at the default size, and under 2% at the largest
 - No network access, no tracking
 
 ![Animals and sand colors](docs/animals.png)
