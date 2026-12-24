@@ -1,0 +1,22 @@
+name: Windows
+on:
+  push:
+    paths: ['Windows/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: dotnet build Windows/TimeGlassPets.csproj -c Release -o out/app
+      - run: dotnet build Windows/Tests/Tests.csproj -c Release -o out/tests
+      - run: out/tests/Tests.exe out/app/TimeGlassPets.exe out/pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TimeGlassPets-Windows
+          path: |
+            out/app/TimeGlassPets.exe
+            out/pictures
