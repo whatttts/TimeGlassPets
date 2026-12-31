@@ -11,10 +11,10 @@ using static TimeGlassPets.Colors2;
 
 namespace TimeGlassPets
 {
-    enum Theme { Hourglass, Christmas, NewYear }
+    enum Theme { Hourglass, Christmas, Sunrise, Confetti, RainbowSheep }   // saved as numbers; add new ones at the end
 
     /// <summary>
-    /// Each part is an image. Parts are only redrawn when they change; moving things (snow, cranes,
+    /// Each part is an image. Parts are only redrawn when they change; moving things (snow, fireworks,
     /// the waving arm) just move an image or swap in a cached one. Images are made at their exact size
     /// and placed on whole pixels, so Windows can copy them without scaling, which keeps CPU use low.
     /// </summary>
@@ -28,9 +28,10 @@ namespace TimeGlassPets
         public int SandIndex;
         public double PixelScale = 1;
 
-        readonly Image scene = Part(), sea = Part(), figure = Part(), clock = Part();
+        readonly Image scene = Part(), air = Part(), rays = Part(), sun = Part(), sea = Part(), figure = Part(), clock = Part();
         readonly Canvas sky = new Canvas();
-        readonly Image[] cranes = { Part(), Part() };
+        readonly Image[] fireworks = NewYear.Bursts.Select(_ => Part()).ToArray();
+        static readonly double[] BesideFace = { 26, 36, 98, 106, 31, 101 }, BelowFace = { 50, 58, 72, 80, 65, 86 };
         readonly Image[] flakes = Enumerable.Range(0, 12).Select(_ => Part()).ToArray();
         readonly Path grips = new Path { Stroke = new SolidColorBrush(White(0.95)), StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false, Visibility = Visibility.Hidden };
         readonly Dictionary<string, BitmapSource> cache = new Dictionary<string, BitmapSource>();
@@ -47,9 +48,10 @@ namespace TimeGlassPets
         {
             Background = new SolidColorBrush(Color.FromArgb(1, 255, 255, 255));   // so every part can be grabbed
             ClipToBounds = true;
-            sky.Children.Add(sea);
-            foreach (var c in cranes) sky.Children.Add(c);
-            Children.Add(scene); Children.Add(sky); Children.Add(figure);
+            foreach (var part in new[] { air, rays, sun, sea }) sky.Children.Add(part);
+            Children.Add(scene); Children.Add(sky);
+            foreach (var f in fireworks) Children.Add(f);
+            Children.Add(figure);
             foreach (var f in flakes) Children.Add(f);
             Children.Add(clock); Children.Add(grips);
         }
@@ -98,6 +100,8 @@ namespace TimeGlassPets
             if (GetTop(e) != y) SetTop(e, y);
         }
 
+        static Visibility Seen(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
+
         public void Reset() { cache.Clear(); shown.Clear(); Update(); }
 
         public void Tick()
@@ -125,49 +129,104 @@ namespace TimeGlassPets
                 if (ShowTile) pic.Plain(b => b.Box(0, 0, 140, 210, Rgb(0.1, 0.1, 0.1, 0.06), 18));
                 if (Theme == Theme.Hourglass) Scenes.Hourglass(pic, p, Sand.All[SandIndex], running);
                 if (Theme == Theme.Christmas) Scenes.Christmas(pic, p);
+                if (Theme == Theme.Confetti) NewYear.Confetti(pic, p);
             });
 
-            sky.Visibility = Theme == Theme.NewYear ? Visibility.Visible : Visibility.Collapsed;
-            if (Theme == Theme.NewYear)
+            sky.Visibility = Seen(Theme == Theme.Sunrise);
+            if (Theme == Theme.Sunrise)
             {
-                var f = Scenes.SeaFrame;
+                var f = NewYear.SkyFrame;
                 Place(sky, f, tall);
                 if (!(sky.Clip is RectangleGeometry clip) || clip.Rect.Width != sky.Width)
                     sky.Clip = new RectangleGeometry(new Rect(0, 0, sky.Width, sky.Height), 16 * Unit, 16 * Unit);
-                Place(sea, new Rect(0, 0, f.Width, f.Height), f.Height);
-                Show($"sea {step} {Finished}", sea, f, false, pic => Scenes.Sea(pic, p));
-                for (var i = 0; i < cranes.Length; i++)
-                {
-                    var size = i == 0 ? 0.95 : 0.6;
-                    var a = Pets.CraneArea;
-                    var x = (t * 11 + (i == 0 ? 70 : 28)) % 210 - 45;
-                    var y = (i == 0 ? 112 : 132) + Math.Sin(t * 0.7 + i) * 4;
-                    Place(cranes[i], new Rect(x + a.X * size, y + a.Y * size, a.Width * size, a.Height * size), f.Height);
-                    var flap = (int)Math.Round(Math.Sin(t * 3.4 + i) * 4);
-                    Show($"crane {i} {flap}", cranes[i], a, true, pic => pic.Shadowed(b => Pets.DrawCrane(b, flap / 4.0 * 0.85 + 0.1), 0.35), size);
-                }
+                void Inside(Image part, Rect area, double x, double y) => Place(part, new Rect(area.X + x - f.X, area.Y + y - f.Y, area.Width, area.Height), f.Height);
+                Inside(air, f, 0, 0);
+                Show($"air {step} {Finished}", air, f, false, pic => NewYear.Sky(pic, p));
+                Inside(rays, NewYear.RayArea, 70, NewYear.SunHeight(p));
+                var turn = (int)(t * 0.15 / (Math.PI / 6) * 8) % 8;   // the twelve rays look the same every twelfth of a turn
+                Show($"rays {step} {Finished} {turn}", rays, NewYear.RayArea, false, pic => NewYear.Rays(pic, p, turn * Math.PI / 48));
+                Inside(sun, NewYear.SunArea, 70, NewYear.SunHeight(p));
+                Show($"sun {step} {Finished}", sun, NewYear.SunArea, false, pic => NewYear.Sun(pic, p));
+                Inside(sea, NewYear.SeaFrame, 0, 0);
+                Show($"sea {step} {Finished}", sea, NewYear.SeaFrame, false, pic => NewYear.Sea(pic, p));
             }
 
-            figure.Visibility = Theme == Theme.NewYear ? Visibility.Collapsed : Visibility.Visible;
-            if (Theme != Theme.NewYear)
+            // Waves for 1.5s every 5s, and nonstop when finished
+            var phase = t % 5;
+            var waving = Finished || (running && phase < 1.5);
+            var swing = waving ? (int)Math.Round(Math.Sin(phase * 4 * Math.PI / 1.5) * 3) : 9;
+            // The big sheep hops instead: high when finished
+            var hop = waving ? Math.Abs(Math.Sin(phase * 2 * Math.PI / 1.5)) * (Finished ? 7 : 2.5) : 0;
+            if (Theme == Theme.RainbowSheep)
             {
-                // Waves for 1.5s every 5s, and nonstop when finished
-                var phase = t % 5;
-                var waving = Finished || (running && phase < 1.5);
-                var swing = waving ? (int)Math.Round(Math.Sin(phase * 4 * Math.PI / 1.5) * 3) : 9;
+                var a = NewYear.SheepArea;
+                Place(figure, new Rect(a.X + 6, a.Y + hop, a.Width, a.Height), tall);
+                Show($"rainbow sheep {step} {Finished}", figure, a, false, pic => NewYear.RainbowSheep(pic, p));
+            }
+            else if (Theme == Theme.Sunrise || Theme == Theme.Confetti)
+            {
+                var a = NewYear.PartySheepArea;
+                Place(figure, new Rect(a.X + 114, a.Y + 59, a.Width, a.Height), tall);
+                Show($"party sheep {swing}", figure, a, true, pic => NewYear.PartySheep(pic, swing == 9 ? -0.7 : 0.5 + swing / 3.0 * 0.4));
+            }
+            else
+            {
                 var who = Theme == Theme.Christmas ? "santa" : Pet;
                 var a = Pets.Area;
                 Place(figure, new Rect(a.X + 110, a.Y + 37, a.Width, a.Height), tall);
                 Show($"{who} {swing}", figure, a, true, pic => pic.Shadowed(b => Pets.Draw(b, who, swing == 9 ? -0.9 : 0.75 + swing / 3.0 * 0.4)));
             }
 
+            var small = new Rect(0, 0, 4, 4);
             for (var i = 0; i < flakes.Length; i++)
             {
-                flakes[i].Visibility = Theme == Theme.Christmas ? Visibility.Visible : Visibility.Collapsed;
-                if (Theme != Theme.Christmas) continue;
-                double size = 7 + i % 3 * 2, fall = (t * (9 + i % 4 * 2) + i * 47) % 164, x = i * 53 % 128 + 4 + Math.Sin(t * 0.8 + i) * 4;
-                Place(flakes[i], new Rect(x, 200 - fall, size, size), tall);
-                Show($"flake {size}", flakes[i], new Rect(0, 0, 11, 11), true, pic => pic.Shadowed(b => b.Oval(2.5, 2.5, 6, 6, White()), Rgb(0.25, 0.40, 0.65), 0.8), size / 11);
+                var seen = false;
+                if (Theme == Theme.Christmas)
+                {
+                    seen = true;
+                    double size = 7 + i % 3 * 2, fall = (t * (9 + i % 4 * 2) + i * 47) % 164, x = i * 53 % 128 + 4 + Math.Sin(t * 0.8 + i) * 4;
+                    Place(flakes[i], new Rect(x, 200 - fall, size, size), tall);
+                    Show($"flake {size}", flakes[i], new Rect(0, 0, 11, 11), true, pic => pic.Shadowed(b => b.Oval(2.5, 2.5, 6, 6, White()), Rgb(0.25, 0.40, 0.65), 0.8), size / 11);
+                }
+                else if (Theme == Theme.Confetti)   // pieces falling through the neck
+                {
+                    var y = 104 + (t * 50 + i * 11) % 66;
+                    seen = i < 6 && running && y <= NewYear.ConfettiTop(p) - 2;
+                    if (seen)
+                    {
+                        var c = i % 5;
+                        Place(flakes[i], new Rect(60 + Math.Sin(i * 2 + t * 3) * 1.5, 206 - y, 4, 4), tall);
+                        Show($"piece {c}", flakes[i], small, true, pic => pic.Plain(b => b.Box(0, 0, 4, 4, NewYear.Party[c])));
+                    }
+                }
+                else if (Theme == Theme.RainbowSheep)   // bubbles rising beside and below the face
+                {
+                    var beside = i % 2 == 0;
+                    double low = beside ? 56 : 50, high = beside ? 116 : 76, x = (beside ? BesideFace : BelowFace)[i / 2];
+                    var y = low + (t * (6 + i % 3 * 2) + i * 27) % (high - low);
+                    seen = y <= 33 + 115 * p;
+                    if (seen)
+                    {
+                        Place(flakes[i], new Rect(x + 4, y + hop, 4, 4), tall);
+                        Show("bubble", flakes[i], small, true, pic => pic.Plain(b => b.Oval(0.2, 0.2, 3.6, 3.6, White(0.8))));
+                    }
+                }
+                flakes[i].Visibility = Seen(seen);
+            }
+
+            // Fireworks grow and fade when a New Year theme finishes
+            for (var i = 0; i < fireworks.Length; i++)
+            {
+                var on = Finished && Theme >= Theme.Sunrise;
+                fireworks[i].Visibility = Seen(on);
+                if (!on) continue;
+                const int frames = 16;
+                var frame = (int)((t * 0.45 + i * 0.23) % 1 * frames);
+                double k = (frame + 0.5) / frames, zoom = NewYear.Bursts[i].r / 18 * (1 - Math.Pow(1 - k, 3)), r = 20 * zoom;
+                var color = NewYear.Party[i];
+                Place(fireworks[i], new Rect(NewYear.Bursts[i].x - r, NewYear.Bursts[i].y - r, 2 * r, 2 * r), tall);
+                fireworks[i].Opacity = k < 0.7 ? 1 : (1 - k) / 0.3;
+                Show($"burst {i} {frame}", fireworks[i], NewYear.BurstArea, true, pic => NewYear.Burst(pic, color), zoom);
             }
 
             var left = (int)Math.Ceiling(Total - now);

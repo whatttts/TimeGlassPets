@@ -146,25 +146,3 @@ func drawPet(_ id: String, arm: CGFloat) {
         if id == "ox" || id == "horse" { oval(6.2 + ax, 11.2 + ay, 5.6, 5.6, dark) }
     }
 }
-
-let craneArea = NSRect(x: -31, y: -25, width: 68, height: 52)
-
-/// A red-crowned crane flying right; `flap` runs from -1 (wings down) to 1 (wings up).
-func drawCrane(flap: CGFloat) {
-    let black = rgb(0.16, 0.15, 0.20)
-    func wing(_ dx: CGFloat, _ c: NSColor) {
-        let front = (6 + dx, CGFloat(2)), back = (-9 + dx, CGFloat(1)), tip = (-5 + dx, 2 + flap * 21)
-        func to(_ p: (CGFloat, CGFloat), _ t: CGFloat) -> (CGFloat, CGFloat) { (p.0 + (tip.0 - p.0) * t, p.1 + (tip.1 - p.1) * t) }
-        poly([front, tip, back], c, round: 2)
-        poly([to(front, 0.62), tip, to(back, 0.45)], black, round: 2)
-    }
-    limb(-11, -1, -28, -4, 1.2, black); limb(-11, 0, -28, -2, 1.2, black)
-    wing(5, rgb(0.86, 0.87, 0.93))
-    oval(-17, -4, 11, 6, black)
-    oval(-13, -5, 24, 10, .white)
-    limb(9, 1, 21, 7, 3.2, black)
-    limb(24, 8, 33, 7, 1.6, rgb(0.78, 0.70, 0.45))
-    oval(19, 5, 7.5, 6.5, .white)
-    oval(20, 9, 5, 3, rgb(0.90, 0.16, 0.18))
-    wing(0, .white)
-}

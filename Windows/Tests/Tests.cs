@@ -131,7 +131,12 @@ namespace TimeGlassPets
         static int Main(string[] args)
         {
             exe = Path.GetFullPath(args[0]); output = Path.GetFullPath(args[1]); Directory.CreateDirectory(output);
-            try { Pictures(); Parsing(); Mouse(); Dialog(); Cpu(); }
+            try
+            {
+                // "look" and "speed" can run at the same time on two computers
+                if (args[2] == "look") { Pictures(); Parsing(); Mouse(); Dialog(); }
+                else { Cpu(); Finish(); }
+            }
             catch (Exception e) { Console.WriteLine(e); failed++; }
             foreach (var p in Process.GetProcessesByName("TimeGlassPets")) p.Kill();
             Console.WriteLine(failed == 0 ? "ALL OK" : failed + " FAILED");
@@ -140,9 +145,9 @@ namespace TimeGlassPets
 
         static void Pictures()
         {
-            Save("themes.png", 1500, 860, dc =>
+            Save("themes.png", 1500, 1426, dc =>
             {
-                for (var row = 0; row < 3; row++)
+                for (var row = 0; row < 5; row++)
                 {
                     var i = 0;
                     foreach (var s in new[] { 2.0, 902, 1802, 2702, 3600 }) dc.DrawImage(Look((Theme)row, s), new Rect(60 + 290 * i++, 8 + 283 * row, 187, 280));
@@ -201,7 +206,7 @@ namespace TimeGlassPets
             (p, h) = Launch();
             Check($"comes back in the same place: {Frame(h)}", Frame(h).ToString() == e.ToString());
             Stop(p);
-            foreach (var theme in new[] { 0, 1, 2 })
+            foreach (var theme in new[] { 0, 1, 2, 3, 4 })
             {
                 Set(("theme", theme), ("width", 210), ("left", 300), ("top", 200));
                 (p, h) = Launch(); SetCursorPos(400, 300); Thread.Sleep(500);
@@ -228,6 +233,10 @@ namespace TimeGlassPets
             edit.SetValue("1:10"); Invoke(Find(p.Id, ControlType.Button, "Start")); Thread.Sleep(400);
             Check("a typed time is used after a bad one is refused", Get("minutes") == "70");
             Menu(h);
+            ((ExpandCollapsePattern)Find(p.Id, ControlType.MenuItem, "Theme").GetCurrentPattern(ExpandCollapsePattern.Pattern)).Expand();
+            Invoke(Find(p.Id, ControlType.MenuItem, "New Year Confetti")); Thread.Sleep(400);
+            Check("a theme is picked from the menu", Get("theme") == "3");
+            Menu(h);
             Check("the menu shows the typed time", Find(p.Id, ControlType.MenuItem, "Custom… (70 min)") != null);
             Invoke(Find(p.Id, ControlType.MenuItem, "Quit"));
             Check("Quit closes it", p.WaitForExit(5000));
@@ -238,17 +247,41 @@ namespace TimeGlassPets
         {
             SetCursorPos(5, 5);
             foreach (var width in new[] { 84, 420 })
-                foreach (var theme in new[] { 0, 1, 2 })
+                foreach (var theme in new[] { 0, 1, 2, 3, 4 })
                 {
                     Set(("theme", theme), ("width", width), ("left", 300), ("top", 60), ("minutes", 15));
                     var (p, h) = Launch();
                     Thread.Sleep(3500);
-                    p.Refresh(); var t0 = p.TotalProcessorTime; var w = Stopwatch.StartNew();
-                    Thread.Sleep(12000);
-                    p.Refresh(); var cpu = (p.TotalProcessorTime - t0).TotalMilliseconds / w.ElapsedMilliseconds * 100;
-                    Console.WriteLine($"cpu   {(Theme)theme} at {width}: {cpu:0.00}% of one core, {cpu / Environment.ProcessorCount:0.00}% as Task Manager shows it, {p.WorkingSet64 >> 20} MB");
+                    Measure(p, $"{(Theme)theme} at {width}");
                     Stop(p);
                 }
+        }
+        static void Measure(Process p, string name)
+        {
+            p.Refresh(); var t0 = p.TotalProcessorTime; var w = Stopwatch.StartNew();
+            Thread.Sleep(12000);
+            p.Refresh(); var cpu = (p.TotalProcessorTime - t0).TotalMilliseconds / w.ElapsedMilliseconds * 100;
+            Console.WriteLine($"cpu   {name}: {cpu:0.00}% of one core, {cpu / Environment.ProcessorCount:0.00}% as Task Manager shows it, {p.WorkingSet64 >> 20} MB");
+            Check($"{name} stays under 2%", cpu / Environment.ProcessorCount < 2);
+        }
+
+        /// <summary>Lets a real minute run out, then looks at each New Year theme's ending.</summary>
+        static void Finish()
+        {
+            Set(("theme", 4), ("width", 420), ("left", 300), ("top", 60), ("minutes", 1));
+            var (p, h) = Launch(); var f = Frame(h);
+            Thread.Sleep(63000);
+            Grab(f).Save(Path.Combine(output, "finished-4.png"));
+            Measure(p, "RainbowSheep at 420, finished");
+            foreach (var (theme, name) in new[] { (2, "New Year Sunrise"), (3, "New Year Confetti") })
+            {
+                Menu(h);
+                ((ExpandCollapsePattern)Find(p.Id, ControlType.MenuItem, "Theme").GetCurrentPattern(ExpandCollapsePattern.Pattern)).Expand();
+                Invoke(Find(p.Id, ControlType.MenuItem, name)); SetCursorPos(5, 5); Thread.Sleep(900);
+                Grab(f).Save(Path.Combine(output, $"finished-{theme}.png"));
+                Measure(p, $"{(Theme)theme} at 420, finished");
+            }
+            Stop(p);
         }
     }
 }

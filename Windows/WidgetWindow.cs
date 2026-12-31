@@ -55,7 +55,7 @@ namespace TimeGlassPets
             WindowStartupLocation = WindowStartupLocation.Manual;
 
             var theme = Settings.GetInt("theme") ?? 0;
-            view.Theme = theme >= 0 && theme <= 2 ? (Theme)theme : Theme.Hourglass;
+            view.Theme = Enum.IsDefined(typeof(Theme), theme) ? (Theme)theme : Theme.Hourglass;
             view.SandIndex = Math.Min(Sand.All.Length - 1, Math.Max(0, Settings.GetInt("sand") ?? 0));
             var pet = Settings.Get("pet");
             if (Pets.All.Any(a => a.id == pet)) view.Pet = pet;
@@ -194,7 +194,7 @@ namespace TimeGlassPets
             Add(m, "Custom…" + (custom ? $" ({now} min)" : ""), AskMinutes, custom);
             m.Items.Add(new Separator());
             var themes = Sub("Theme");
-            foreach (var (t, name) in new[] { (Theme.Hourglass, "Hourglass"), (Theme.Christmas, "Christmas"), (Theme.NewYear, "New Year") })
+            foreach (var (t, name) in new[] { (Theme.Hourglass, "Hourglass"), (Theme.Christmas, "Christmas"), (Theme.Sunrise, "New Year Sunrise"), (Theme.Confetti, "New Year Confetti"), (Theme.RainbowSheep, "New Year Sheep") })
                 Add(themes, name, () => { view.Theme = t; Settings.Set("theme", (int)t); view.Reset(); }, view.Theme == t);
             var sizes = Sub("Size");
             foreach (var (w, name) in new[] { (60, "Small"), (84, "Medium"), (126, "Large"), (210, "Extra large") })

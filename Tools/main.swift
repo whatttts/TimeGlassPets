@@ -29,11 +29,11 @@ func put(_ rep: NSBitmapImageRep, _ r: NSRect, from: NSRect = .zero) {
 }
 
 let args = CommandLine.arguments
-save(bitmap(1200, 640) {
-    background(NSRect(x: 0, y: 0, width: 1200, height: 640))
-    put(widget(.hourglass, at: 1500.3), NSRect(x: 20, y: 35, width: 380, height: 570))
-    put(widget(.christmas, at: 2100.3), NSRect(x: 410, y: 35, width: 380, height: 570))
-    put(widget(.newYear, at: 1511.8), NSRect(x: 800, y: 35, width: 380, height: 570))
+save(bitmap(1600, 520) {
+    background(NSRect(x: 0, y: 0, width: 1600, height: 520))
+    for (i, theme) in Theme.allCases.enumerated() {
+        put(widget(theme, at: theme == .hourglass ? 1500.3 : 2100.3), NSRect(x: 15 + i * 315, y: 27, width: 310, height: 465))
+    }
 }, args[1] + "/screenshot.png")
 
 // Every animal, going through the sand colors

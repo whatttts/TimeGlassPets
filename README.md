@@ -6,13 +6,12 @@ A tiny hourglass that floats on your screen, on Mac and Windows, with an animal 
 
 - **Hourglass:** six sand colors, and thirteen animals: the twelve zodiac animals and a cat
 - **Christmas:** snow falls, Santa waves, and the green drains out of the tree as time passes, lighting up the ornaments
-- **New Year:** the sun sinks into the sea while red-crowned cranes fly by
+- **New Year:** three themes that fill up as time passes and end in fireworks: the first sunrise of the year, an hourglass full of confetti, and a big sheep that fills with a rainbow
 - Small, see-through, and always on top, on every Space
 - 15 minutes to 2 hours from the menu, or type any time up to 10 hours
 - Plays a sound when time is up
 - Any size you like
 - Remembers its time, place, size, and look
-- English and Korean, following your system language
 - Light: under 1% CPU at the default size, and under 2% at the largest
 - No network access, no tracking
 
@@ -76,7 +75,7 @@ Mac과 Windows 화면 위에 떠 있는 작은 모래시계입니다. 집중하�
 
 - **모래시계:** 모래 색 6가지, 12간지 동물과 고양이
 - **크리스마스:** 눈이 내리고 산타가 손을 흔들며, 시간이 지날수록 트리의 초록 잎이 줄어들고 전구가 켜집니다
-- **새해:** 남은 시간만큼 해가 수평선 아래로 지고 두루미가 날아갑니다
+- **새해:** 시간이 갈수록 차오르고 불꽃놀이로 끝나는 테마 3가지입니다. 새해 첫 해돋이, 색종이 모래시계, 무지개색으로 차오르는 큰 양
 
 **Mac에 설치** (macOS 11 이상)
 

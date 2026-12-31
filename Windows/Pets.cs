@@ -17,7 +17,6 @@ namespace TimeGlassPets
             ("cat", "Cat"),
         };
         public static readonly Rect Area = new Rect(-30, -5, 60, 68);
-        public static readonly Rect CraneArea = new Rect(-31, -25, 68, 52);
 
         static readonly Dictionary<string, (Color fur, Color dark)> Furs = new Dictionary<string, (Color, Color)>
         {
@@ -150,28 +149,6 @@ namespace TimeGlassPets
             b.Limb(9, 14, 9 + ax, 14 + ay, wide, fur);
             if (id == "santa") { b.Oval(-23, 15, 7, 7, white); b.Oval(5.5 + ax, 10.5 + ay, 7, 7, white); }
             if (id == "ox" || id == "horse") b.Oval(6.2 + ax, 11.2 + ay, 5.6, 5.6, dark);
-        }
-
-        /// <summary>A red-crowned crane flying right; flap runs from -1 (wings down) to 1 (wings up).</summary>
-        public static void DrawCrane(Brushwork b, double flap)
-        {
-            var black = Rgb(0.16, 0.15, 0.20);
-            void Wing(double dx, Color c)
-            {
-                (double x, double y) front = (6 + dx, 2), back = (-9 + dx, 1), tip = (-5 + dx, 2 + flap * 21);
-                (double, double) To((double x, double y) p, double t) => (p.x + (tip.x - p.x) * t, p.y + (tip.y - p.y) * t);
-                b.Poly(c, front, tip, back);
-                b.Poly(black, To(front, 0.62), tip, To(back, 0.45));
-            }
-            b.Limb(-11, -1, -28, -4, 1.2, black); b.Limb(-11, 0, -28, -2, 1.2, black);
-            Wing(5, Rgb(0.86, 0.87, 0.93));
-            b.Oval(-17, -4, 11, 6, black);
-            b.Oval(-13, -5, 24, 10, White());
-            b.Limb(9, 1, 21, 7, 3.2, black);
-            b.Limb(24, 8, 33, 7, 1.6, Rgb(0.78, 0.70, 0.45));
-            b.Oval(19, 5, 7.5, 6.5, White());
-            b.Oval(20, 9, 5, 3, Rgb(0.90, 0.16, 0.18));
-            Wing(0, White());
         }
     }
 }

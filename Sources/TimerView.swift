@@ -1,18 +1,20 @@
 import AppKit
 
 enum Theme: Int, CaseIterable {
-    case hourglass, christmas, newYear
+    case hourglass, christmas, sunrise, confetti, rainbowSheep   // saved as numbers; add new ones at the end
     var name: String {
         switch self {
         case .hourglass: return "Hourglass"
         case .christmas: return "Christmas"
-        case .newYear: return "New Year"
+        case .sunrise: return "New Year Sunrise"
+        case .confetti: return "New Year Confetti"
+        case .rainbowSheep: return "New Year Sheep"
         }
     }
 }
 
 /// Each part is an image in its own layer. Parts are only redrawn when they change;
-/// moving things (snow, cranes, the waving arm) just move a layer or swap a cached image.
+/// moving things (snow, fireworks, the waving arm) just move a layer or swap a cached image.
 final class TimerView: NSView {
     let prefs = UserDefaults.standard
     var total: TimeInterval = 3600
@@ -26,7 +28,8 @@ final class TimerView: NSView {
     var pixelScale: CGFloat = 2
 
     private let scene = CALayer(), sky = CALayer(), figure = CALayer(), clock = CALayer()
-    private let cranes = [CALayer(), CALayer()]
+    private let rays = CALayer(), sun = CALayer(), sea = CALayer()   // inside `sky`
+    private let fireworks = bursts.map { _ in CALayer() }
     private let flakes = (0..<12).map { _ in CALayer() }
     private var cache: [String: CGImage] = [:]
     private var shown: [ObjectIdentifier: String] = [:]
@@ -43,8 +46,8 @@ final class TimerView: NSView {
         layer = CALayer()
         wantsLayer = true
         sky.masksToBounds = true
-        cranes.forEach(sky.addSublayer)
-        ([scene, sky, figure] + flakes + [clock, grips]).forEach(layer!.addSublayer)
+        [rays, sun, sea].forEach(sky.addSublayer)
+        ([scene, sky] + fireworks + [figure] + flakes + [clock, grips]).forEach(layer!.addSublayer)
         grips.fillColor = nil
         grips.strokeColor = NSColor(white: 1, alpha: 0.9).cgColor
         grips.lineCap = .round
@@ -98,52 +101,92 @@ final class TimerView: NSView {
             switch theme {
             case .hourglass: drawHourglass(p, sand: sands[sand], flowing: running, shadow: shadow)
             case .christmas: drawChristmas(p, shadow: shadow)
-            case .newYear: break
+            case .confetti: drawConfetti(p, shadow: shadow)
+            case .sunrise, .rainbowSheep: break
             }
         }
 
-        sky.isHidden = theme != .newYear
-        if theme == .newYear {
-            place(sky, seaFrame)
+        sky.isHidden = theme != .sunrise
+        if theme == .sunrise {
+            place(sky, skyFrame)
             sky.cornerRadius = 16 * unit
-            show("sea \(step)", in: sky, seaFrame, keep: false) { _ in drawSea(p) }
-            for (i, crane) in cranes.enumerated() {
-                let size: CGFloat = i == 0 ? 0.95 : 0.6
-                let x = CGFloat((t * 11 + (i == 0 ? 70 : 28)).truncatingRemainder(dividingBy: 210)) - 45
-                let y = (i == 0 ? 112 : 132) + CGFloat(sin(t * 0.7 + Double(i))) * 4
-                place(crane, NSRect(x: x + craneArea.minX * size, y: y + craneArea.minY * size, width: craneArea.width * size, height: craneArea.height * size))
-                let flap = Int((sin(t * 3.4 + Double(i)) * 4).rounded())
-                show("crane \(flap)", in: crane, craneArea) { shadow in
-                    shadow.shadowColor = NSColor(white: 0, alpha: 0.35)
-                    grouped(shadow) { drawCrane(flap: CGFloat(flap) / 4 * 0.85 + 0.1) }
-                }
+            show("sky \(step)", in: sky, skyFrame, keep: false) { _ in drawSky(p) }
+            func center(_ part: CALayer, _ area: NSRect) {
+                let size = CGSize(width: area.width * unit, height: area.height * unit)
+                if part.bounds.size != size { part.bounds.size = size }
+                part.position = CGPoint(x: (70 - skyFrame.minX) * unit, y: (sunHeight(p) - skyFrame.minY) * unit)
             }
+            center(rays, rayArea); center(sun, sunArea)
+            show("rays \(step)", in: rays, rayArea, keep: false) { _ in drawRays(p) }
+            show("sun \(step)", in: sun, sunArea, keep: false) { _ in drawSun(p) }
+            rays.setAffineTransform(CGAffineTransform(rotationAngle: CGFloat((t * 0.15).truncatingRemainder(dividingBy: .pi / 6))))
+            place(sea, seaFrame.offsetBy(dx: -skyFrame.minX, dy: -skyFrame.minY))
+            show("sea \(step)", in: sea, seaFrame, keep: false) { _ in drawSea(p) }
         }
 
-        figure.isHidden = theme == .newYear
-        if theme != .newYear {
-            // Waves for 1.5s every 5s, and nonstop when finished
-            let phase = t.truncatingRemainder(dividingBy: 5)
-            let waving = finished || (running && phase < 1.5)
-            let swing = waving ? Int((sin(phase * 4 * .pi / 1.5) * 3).rounded()) : 9
+        // Waves for 1.5s every 5s, and nonstop when finished
+        let phase = t.truncatingRemainder(dividingBy: 5)
+        let waving = finished || (running && phase < 1.5)
+        let swing = waving ? Int((sin(phase * 4 * .pi / 1.5) * 3).rounded()) : 9
+        // The big sheep hops instead: high when finished
+        let hop = !waving ? 0 : CGFloat(abs(sin(phase * 2 * .pi / 1.5))) * (finished ? 7 : 2.5)
+        switch theme {
+        case .hourglass, .christmas:
             let who = theme == .christmas ? "santa" : pet
             place(figure, petArea.offsetBy(dx: 110, dy: 37))
             show("\(who) \(swing)", in: figure, petArea) { shadow in
                 grouped(shadow) { drawPet(who, arm: swing == 9 ? -0.9 : 0.75 + CGFloat(swing) / 3 * 0.4) }
             }
+        case .sunrise, .confetti:
+            place(figure, partySheepArea.offsetBy(dx: 114, dy: 59))
+            show("party sheep \(swing)", in: figure, partySheepArea) { shadow in
+                grouped(shadow) { drawPartySheep(arm: swing == 9 ? -0.7 : 0.5 + CGFloat(swing) / 3 * 0.4) }
+            }
+        case .rainbowSheep:
+            place(figure, canvas.offsetBy(dx: 6, dy: hop))
+            show("rainbow sheep \(step)", in: figure, canvas, keep: false) { drawRainbowSheep(p, shadow: $0) }
         }
 
         for (i, flake) in flakes.enumerated() {
-            flake.isHidden = theme != .christmas
-            guard theme == .christmas else { continue }
-            let k = Double(i), size = 7 + CGFloat(i % 3) * 2
-            let fall = (t * (9 + Double(i % 4) * 2) + k * 47).truncatingRemainder(dividingBy: 164)
-            let x = (k * 53).truncatingRemainder(dividingBy: 128) + 4 + sin(t * 0.8 + k) * 4
-            place(flake, NSRect(x: CGFloat(x), y: 200 - CGFloat(fall), width: size, height: size))
-            show("flake", in: flake, NSRect(x: 0, y: 0, width: 11, height: 11)) { shadow in
-                shadow.shadowColor = rgb(0.25, 0.40, 0.65, 0.8)
-                grouped(shadow) { oval(2.5, 2.5, 6, 6, .white) }
+            let k = Double(i)
+            switch theme {
+            case .christmas:
+                let size = 7 + CGFloat(i % 3) * 2
+                let fall = (t * (9 + Double(i % 4) * 2) + k * 47).truncatingRemainder(dividingBy: 164)
+                let x = (k * 53).truncatingRemainder(dividingBy: 128) + 4 + sin(t * 0.8 + k) * 4
+                flake.isHidden = false
+                place(flake, NSRect(x: CGFloat(x), y: 200 - CGFloat(fall), width: size, height: size))
+                show("flake", in: flake, NSRect(x: 0, y: 0, width: 11, height: 11)) { shadow in
+                    shadow.shadowColor = rgb(0.25, 0.40, 0.65, 0.8)
+                    grouped(shadow) { oval(2.5, 2.5, 6, 6, .white) }
+                }
+            case .confetti:   // pieces falling through the neck
+                let y = 104 + CGFloat((t * 50 + k * 11).truncatingRemainder(dividingBy: 66))
+                flake.isHidden = i >= 6 || finished || !running || y > confettiTop(p) - 2
+                if flake.isHidden { continue }
+                place(flake, NSRect(x: 60 + CGFloat(sin(k * 2 + t * 3)) * 1.5, y: 206 - y, width: 4, height: 4))
+                show("piece \(i % 5)", in: flake, NSRect(x: 0, y: 0, width: 4, height: 4)) { _ in box(0, 0, 4, 4, party[i % 5]) }
+            case .rainbowSheep:   // bubbles rising beside and below the face
+                let beside = i % 2 == 0, low: CGFloat = beside ? 56 : 50, high: CGFloat = beside ? 116 : 76
+                let x = beside ? [26, 36, 98, 106, 31, 101][i / 2] : [50, 58, 72, 80, 65, 86][i / 2] as CGFloat
+                let y = low + CGFloat((t * (6 + Double(i % 3) * 2) + k * 27).truncatingRemainder(dividingBy: Double(high - low)))
+                flake.isHidden = y > 38 + 115 * p - 5
+                if flake.isHidden { continue }
+                place(flake, NSRect(x: x + 4, y: y + hop, width: 4, height: 4))
+                show("bubble", in: flake, NSRect(x: 0, y: 0, width: 4, height: 4)) { _ in dot(2, 2, 1.8, NSColor(white: 1, alpha: 0.8)) }
+            case .hourglass, .sunrise: flake.isHidden = true
             }
+        }
+
+        // Each firework is one image that grows and fades
+        for (i, f) in fireworks.enumerated() {
+            f.isHidden = !finished || theme == .hourglass || theme == .christmas
+            if f.isHidden { continue }
+            let b = bursts[i], k = CGFloat((t * 0.45 + Double(i) * 0.23).truncatingRemainder(dividingBy: 1))
+            let r = b.r * (1 - pow(1 - k, 3)) * 20 / 18
+            place(f, NSRect(x: b.x - r, y: b.y - r, width: 2 * r, height: 2 * r))
+            f.opacity = Float(k < 0.7 ? 1 : (1 - k) / 0.3)
+            show("burst \(i)", in: f, burstArea) { _ in drawBurst(party[i]) }
         }
 
         let left = Int((total - now).rounded(.up))
@@ -152,7 +195,7 @@ final class TimerView: NSView {
             switch theme {
             case .hourglass: text = "Done!"
             case .christmas: text = "Merry Christmas!"
-            case .newYear: text = "Happy New Year!"
+            case .sunrise, .confetti, .rainbowSheep: text = "Happy New Year!"
             }
         } else if !running { text = "Ⅱ " + text }
         let area = NSRect(x: 0, y: 0, width: 140, height: 34)
